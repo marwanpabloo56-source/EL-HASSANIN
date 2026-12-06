@@ -1,0 +1,36 @@
+{
+  "id": "/EL-HASSANIN/",
+  "name": "فسخاني الحسانين",
+  "short_name": "الحسانين",
+  "description": "فسيخ بوري بلدي مخلي، رنجة هولندية ببطارخ خشنة، ملوحة أسوانية وسردين وبطارخ. 16 شارع الدويدار، حدائق القبة. اطلب أونلاين عبر واتساب.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/EL-HASSANIN/",
+  "scope": "/EL-HASSANIN/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "background_color": "#060F1E",
+  "theme_color": "#060F1E",
+  "categories": ["food", "shopping"],
+  "icons": [
+    { "src": "/EL-HASSANIN/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/EL-HASSANIN/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/EL-HASSANIN/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "المنيو",
+      "short_name": "المنيو",
+      "description": "شوف كل الأصناف والأسعار",
+      "url": "/EL-HASSANIN/#menu",
+      "icons": [{ "src": "/EL-HASSANIN/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "العروض",
+      "short_name": "العروض",
+      "description": "عروض فسخاني الحسانين",
+      "url": "/EL-HASSANIN/#offers",
+      "icons": [{ "src": "/EL-HASSANIN/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

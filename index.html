@@ -22,6 +22,18 @@
     <!-- End Google Analytics -->
 
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%23060F1E' stroke='%23D4AF37' stroke-width='4'/><path d='M25 50 C38 30 65 35 78 50 C65 65 38 70 25 50 Z' fill='%23D4AF37'/><circle cx='70' cy='47' r='3' fill='%23060F1E'/></svg>" />
+    <!-- PWA: تطبيق يتثبت على الموبايل -->
+    <meta name="theme-color" content="#060F1E" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    <meta name="apple-mobile-web-app-title" content="الحسانين" />
+    <link rel="manifest" href="/EL-HASSANIN/manifest.webmanifest" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/EL-HASSANIN/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/EL-HASSANIN/icon-192.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/EL-HASSANIN/favicon-32.png" />
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -44,10 +56,123 @@
       }
     }
     </script>
+    <style>
+      /* شريط تثبيت التطبيق */
+      #pwaInstall[hidden] { display: none !important; }
+      #pwaInstall {
+        position: fixed; z-index: 45; bottom: 16px; left: 84px; right: 12px;
+        display: flex; align-items: center; gap: 8px;
+        padding: 9px 10px; border-radius: 16px;
+        background: rgba(13, 31, 56, 0.97);
+        border: 1px solid rgba(212, 175, 55, 0.45);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+        font-family: 'Cairo', sans-serif; direction: rtl;
+        animation: pwaInstallIn 0.35s ease-out;
+      }
+      @keyframes pwaInstallIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+      #pwaInstall img { width: 38px; height: 38px; border-radius: 11px; flex: 0 0 auto; border: 1px solid rgba(212, 175, 55, 0.35); }
+      #pwaInstall .pwa-txt { flex: 1 1 auto; min-width: 0; }
+      #pwaInstall .pwa-title { font-size: 12.5px; font-weight: 700; color: #F3E5AB; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      #pwaInstall .pwa-sub { font-size: 10.5px; color: #C5A059; line-height: 1.4; margin-top: 1px; }
+      #pwaInstall button { font-family: inherit; cursor: pointer; border: 0; }
+      #pwaInstallBtn {
+        flex: 0 0 auto; padding: 7px 12px; border-radius: 10px; font-size: 11.5px; font-weight: 800;
+        color: #060F1E; background: linear-gradient(to top right, #D4AF37, #F3E5AB);
+        box-shadow: 0 4px 14px rgba(212, 175, 55, 0.35);
+      }
+      #pwaInstallClose {
+        flex: 0 0 auto; width: 24px; height: 24px; border-radius: 8px; font-size: 12px; line-height: 1;
+        color: #C5A059; background: transparent; padding: 0;
+      }
+      #pwaInstallClose:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
+      @media (min-width: 900px) { #pwaInstall { display: none !important; } }
+      @media (max-width: 359px) { #pwaInstall img { display: none; } }
+    </style>
   </head>
   <body class="bg-[#060F1E] text-slate-100 font-['Cairo',sans-serif] antialiased selection:bg-[#D4AF37] selection:text-black">
+    <div id="pwaInstall" dir="rtl" role="dialog" aria-label="تثبيت تطبيق فسخاني الحسانين" hidden>
+      <img src="/EL-HASSANIN/icon-192.png" alt="" width="44" height="44" />
+      <div class="pwa-txt">
+        <div class="pwa-title">ثبّت تطبيق الحسانين</div>
+        <div class="pwa-sub" id="pwaInstallSub">من غير متصفح · يشتغل أوفلاين</div>
+      </div>
+      <button id="pwaInstallBtn" type="button">تثبيت</button>
+      <button id="pwaInstallClose" type="button" aria-label="إغلاق">&#10005;</button>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <script>
+      (function () {
+        var BASE = '/EL-HASSANIN/';
+
+        /* 1) الـ Service Worker: أوفلاين + تحديث فوري */
+        if ('serviceWorker' in navigator) {
+          window.addEventListener('load', function () {
+            navigator.serviceWorker.register(BASE + 'sw.js', { scope: BASE }).catch(function (err) {
+              console.warn('Service worker registration failed:', err);
+            });
+          });
+        }
+
+        /* 2) شريط التثبيت */
+        var banner = document.getElementById('pwaInstall');
+        var installBtn = document.getElementById('pwaInstallBtn');
+        var closeBtn = document.getElementById('pwaInstallClose');
+        var subText = document.getElementById('pwaInstallSub');
+        if (!banner) return;
+
+        var DISMISS_KEY = 'hassanein_install_dismissed_at';
+        var THIRTY_DAYS = 30 * 24 * 60 * 60 * 1000;
+        var dismissedAt = 0;
+        try { dismissedAt = parseInt(localStorage.getItem(DISMISS_KEY) || '0', 10) || 0; } catch (e) {}
+
+        function isStandalone() {
+          return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+            window.navigator.standalone === true;
+        }
+        function remember() {
+          try { localStorage.setItem(DISMISS_KEY, String(Date.now())); } catch (e) {}
+        }
+        function hide() { banner.hidden = true; }
+        function show() { if (!isStandalone()) banner.hidden = false; }
+        function recentlyDismissed() { return (Date.now() - dismissedAt) < THIRTY_DAYS; }
+
+        if (isStandalone()) return;
+        closeBtn.addEventListener('click', function () { remember(); hide(); });
+
+        var deferredPrompt = null;
+        window.addEventListener('beforeinstallprompt', function (event) {
+          event.preventDefault();
+          deferredPrompt = event;
+          if (recentlyDismissed()) return;
+          setTimeout(show, 1800);
+        });
+
+        installBtn.addEventListener('click', function () {
+          if (!deferredPrompt) { hide(); return; }
+          deferredPrompt.prompt();
+          deferredPrompt.userChoice.then(function (choice) {
+            if (choice && choice.outcome === 'accepted') remember();
+            deferredPrompt = null;
+            hide();
+          }).catch(function () { deferredPrompt = null; hide(); });
+        });
+
+        window.addEventListener('appinstalled', function () { remember(); hide(); });
+
+        /* 3) آيفون: مفيش beforeinstallprompt، فبنشرح الخطوات */
+        var ua = navigator.userAgent;
+        var isIOS = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        var isSafari = /safari/i.test(ua) && !/chrome|crios|android|fxios|edgios/i.test(ua);
+        if (isIOS && isSafari && !recentlyDismissed()) {
+          subText.textContent = 'دوس على زر المشاركة ⬆️ وبعدين «إضافة إلى الشاشة الرئيسية»';
+          installBtn.hidden = true;
+          setTimeout(show, 2500);
+        }
+      })();
+    </script>
+
   </body>
 </html>
 
