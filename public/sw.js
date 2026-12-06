@@ -1,6 +1,6 @@
 /* فسخاني الحسانين — Service Worker
    الغرض: الموقع يفتح من غير نت (أوفلاين) ويتحدث لوحده على طول من غير ما المستخدم يعمل حاجة. */
-const VERSION = 'v1.1.1';
+const VERSION = 'v1.1.2';
 const CACHE = 'hassanein-' + VERSION;
 const FONT_CACHE = 'hassanein-fonts-v1';
 const BASE = new URL(self.registration.scope).pathname; // '/EL-HASSANIN/'
