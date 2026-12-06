@@ -1,6 +1,6 @@
 /* فسخاني الحسانين — Service Worker
    الغرض: الموقع يفتح من غير نت (أوفلاين) ويتحدث لوحده على طول من غير ما المستخدم يعمل حاجة. */
-const VERSION = 'v1.0.0';
+const VERSION = 'v1.1.0';
 const CACHE = 'hassanein-' + VERSION;
 const FONT_CACHE = 'hassanein-fonts-v1';
 const BASE = new URL(self.registration.scope).pathname; // '/EL-HASSANIN/'
@@ -51,7 +51,23 @@ self.addEventListener('activate', (event) => {
       try { await self.registration.navigationPreload.enable(); } catch (err) {}
     }
     await self.clients.claim();
+    // قول للصفحات المفتوحة إن في نسخة جديدة مسكت التحكم
+    try {
+      const clientList = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      clientList.forEach((client) => client.postMessage({ type: 'SW_UPDATED', version: VERSION }));
+    } catch (err) {}
   })());
+});
+
+// الصفحة تسأل السيرفس وركر عن نسخته
+self.addEventListener('message', (event) => {
+  const data = event.data || {};
+  if (data.type === 'SKIP_WAITING') { self.skipWaiting(); return; }
+  if (data.type === 'GET_VERSION') {
+    const payload = { type: 'VERSION', version: VERSION };
+    if (event.ports && event.ports[0]) event.ports[0].postMessage(payload);
+    else if (event.source) event.source.postMessage(payload);
+  }
 });
 
 self.addEventListener('fetch', (event) => {

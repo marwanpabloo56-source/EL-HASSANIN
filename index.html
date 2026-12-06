@@ -23,6 +23,7 @@
 
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%23060F1E' stroke='%23D4AF37' stroke-width='4'/><path d='M25 50 C38 30 65 35 78 50 C65 65 38 70 25 50 Z' fill='%23D4AF37'/><circle cx='70' cy='47' r='3' fill='%23060F1E'/></svg>" />
     <!-- PWA: تطبيق يتثبت على الموبايل -->
+    <meta name="app-build" content="2026-12-06-1" />
     <meta name="theme-color" content="#060F1E" />
     <meta name="color-scheme" content="dark" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -103,12 +104,40 @@
       (function () {
         var BASE = '/EL-HASSANIN/';
 
-        /* 1) الـ Service Worker: أوفلاين + تحديث فوري */
+        /* 1) الـ Service Worker: أوفلاين + تحديث فوري في أول فتحة */
         if ('serviceWorker' in navigator) {
+          var hadController = !!navigator.serviceWorker.controller;
+          var reloading = false;
+
+          function reloadOnce() {
+            if (reloading) return;
+            reloading = true;
+            window.location.reload();
+          }
+
+          // نسخة جديدة مسكت التحكم؟ نعمل reload مرة واحدة بس عشان الصفحة تبقى على آخر نسخة
+          navigator.serviceWorker.addEventListener('controllerchange', function () {
+            if (!hadController) { hadController = true; return; }
+            reloadOnce();
+          });
+
+          // السيرفس وركر بيبعت رسالة إن في نسخة جديدة اتركبت
+          navigator.serviceWorker.addEventListener('message', function (event) {
+            if (event.data && event.data.type === 'SW_UPDATED' && hadController) reloadOnce();
+          });
+
           window.addEventListener('load', function () {
-            navigator.serviceWorker.register(BASE + 'sw.js', { scope: BASE }).catch(function (err) {
-              console.warn('Service worker registration failed:', err);
-            });
+            navigator.serviceWorker.register(BASE + 'sw.js', { scope: BASE, updateViaCache: 'none' })
+              .then(function (reg) {
+                reg.update().catch(function () {});
+                setInterval(function () { reg.update().catch(function () {}); }, 30 * 60 * 1000);
+                document.addEventListener('visibilitychange', function () {
+                  if (document.visibilityState === 'visible') reg.update().catch(function () {});
+                });
+              })
+              .catch(function (err) {
+                console.warn('Service worker registration failed:', err);
+              });
           });
         }
 
