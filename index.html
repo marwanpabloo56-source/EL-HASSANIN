@@ -23,7 +23,7 @@
 
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%23060F1E' stroke='%23D4AF37' stroke-width='4'/><path d='M25 50 C38 30 65 35 78 50 C65 65 38 70 25 50 Z' fill='%23D4AF37'/><circle cx='70' cy='47' r='3' fill='%23060F1E'/></svg>" />
     <!-- PWA: تطبيق يتثبت على الموبايل -->
-    <meta name="app-build" content="2026-12-06-3" />
+    <meta name="app-build" content="2026-12-06-4" />
     <meta name="theme-color" content="#060F1E" />
     <meta name="color-scheme" content="dark" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -59,11 +59,11 @@
     </script>
     <style>
       /* شريط تثبيت التطبيق */
-      #pwaInstall[hidden] { display: none !important; }
+      #pwaInstall[hidden], #pwaHelp[hidden] { display: none !important; }
       #pwaInstall {
-        position: fixed; z-index: 45; bottom: 16px; left: 84px; right: 12px;
+        position: fixed; z-index: 60; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); left: 90px; right: 12px;
         display: flex; align-items: center; gap: 8px;
-        padding: 9px 10px; border-radius: 16px;
+        padding: 8px 10px; border-radius: 14px;
         background: rgba(13, 31, 56, 0.97);
         border: 1px solid rgba(212, 175, 55, 0.45);
         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
@@ -86,7 +86,26 @@
         color: #C5A059; background: transparent; padding: 0;
       }
       #pwaInstallClose:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
-      @media (min-width: 900px) { #pwaInstall { display: none !important; } }
+      @media (max-width: 899px) { body.pwa-install-open { padding-bottom: 74px; } }
+      #pwaHelp {
+        position: fixed; z-index: 61; left: 12px; right: 12px;
+        bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+        padding: 11px 13px 12px; border-radius: 16px;
+        background: rgba(13, 31, 56, 0.99);
+        border: 1px solid rgba(212, 175, 55, 0.45);
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+        font-family: 'Cairo', sans-serif; direction: rtl;
+        animation: pwaInstallIn 0.25s ease-out;
+      }
+      #pwaHelp .pwa-h { font-size: 12.5px; font-weight: 800; color: #F3E5AB; margin: 0 0 5px; }
+      #pwaHelp ol { margin: 0; padding: 0 16px 0 0; }
+      #pwaHelp li { font-size: 11.5px; color: #E8E3D5; line-height: 1.7; }
+      #pwaHelp b { color: #D4AF37; }
+      /* على الشاشات الكبيرة: كارت صغير تحت يمين، مش شريط عريض */
+      @media (min-width: 900px) {
+        #pwaInstall { left: auto; right: 24px; bottom: 24px; max-width: 360px; }
+        #pwaHelp { left: auto; right: 24px; bottom: 86px; max-width: 360px; }
+      }
     </style>
   </head>
   <body class="bg-[#060F1E] text-slate-100 font-['Cairo',sans-serif] antialiased selection:bg-[#D4AF37] selection:text-black">
@@ -97,6 +116,10 @@
       </div>
       <button id="pwaInstallBtn" type="button">تثبيت</button>
       <button id="pwaInstallClose" type="button" aria-label="إغلاق">&#10005;</button>
+    </div>
+    <div id="pwaHelp" dir="rtl" role="dialog" aria-label="طريقة تثبيت التطبيق" hidden>
+      <p class="pwa-h">طريقة التثبيت في خطوتين</p>
+      <ol id="pwaHelpSteps"></ol>
     </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
@@ -141,61 +164,77 @@
           });
         }
 
-        /* 2) شريط التثبيت */
+        /* 2) شريط التثبيت — بيظهر على أي موبايل، مش مشروط بـ beforeinstallprompt */
         var banner = document.getElementById('pwaInstall');
+        var help = document.getElementById('pwaHelp');
+        var helpSteps = document.getElementById('pwaHelpSteps');
         var installBtn = document.getElementById('pwaInstallBtn');
         var closeBtn = document.getElementById('pwaInstallClose');
         var subText = document.getElementById('pwaInstallSub');
         if (!banner) return;
 
-        var DISMISS_KEY = 'hassanein_install_dismissed_at';
-        var THIRTY_DAYS = 30 * 24 * 60 * 60 * 1000;
-        var dismissedAt = 0;
-        try { dismissedAt = parseInt(localStorage.getItem(DISMISS_KEY) || '0', 10) || 0; } catch (e) {}
+        /* أي مفتاح رفض قديم (30 يوم) يتمسح، ومفيش إخفاء دائم */
+        try { localStorage.removeItem('hassanein_install_dismissed_at'); } catch (e) {}
+        var SESSION_KEY = 'hassanein_install_hidden_session';
+        var hiddenThisSession = false;
+        try { hiddenThisSession = sessionStorage.getItem(SESSION_KEY) === '1'; } catch (e) {}
 
         function isStandalone() {
           return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
             window.navigator.standalone === true;
         }
-        function remember() {
-          try { localStorage.setItem(DISMISS_KEY, String(Date.now())); } catch (e) {}
+        function show() {
+          if (isStandalone() || hiddenThisSession) return;
+          banner.hidden = false;
+          document.body.classList.add('pwa-install-open');
         }
-        function hide() { banner.hidden = true; }
-        function show() { if (!isStandalone()) banner.hidden = false; }
-        function recentlyDismissed() { return (Date.now() - dismissedAt) < THIRTY_DAYS; }
+        function hide(keepSession) {
+          banner.hidden = true;
+          if (help) help.hidden = true;
+          document.body.classList.remove('pwa-install-open');
+          if (keepSession) {
+            hiddenThisSession = true;
+            try { sessionStorage.setItem(SESSION_KEY, '1'); } catch (e) {}
+          }
+        }
 
-        if (isStandalone()) return;
-        closeBtn.addEventListener('click', function () { remember(); hide(); });
+        /* 3) تعليمات قصيرة حسب الجهاز، بتظهر لو مفيش beforeinstallprompt */
+        var ua = navigator.userAgent;
+        var isIOS = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        if (helpSteps) {
+          helpSteps.innerHTML = isIOS
+            ? '<li>دوس على زر <b>المشاركة</b> (المربع اللي فيه سهم لفوق) تحت في سفاري</li>' +
+              '<li>اختار <b>«إضافة إلى الشاشة الرئيسية»</b> وبعدين دوس <b>إضافة</b></li>'
+            : '<li>دوس على <b>النقط التلاتة</b> فوق يمين المتصفح</li>' +
+              '<li>اختار <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b></li>';
+        }
+        if (subText) subText.textContent = 'من غير متصفح · يشتغل أوفلاين';
 
         var deferredPrompt = null;
         window.addEventListener('beforeinstallprompt', function (event) {
           event.preventDefault();
           deferredPrompt = event;
-          if (recentlyDismissed()) return;
-          setTimeout(show, 1800);
         });
+
+        closeBtn.addEventListener('click', function () { hide(true); });
 
         installBtn.addEventListener('click', function () {
-          if (!deferredPrompt) { hide(); return; }
-          deferredPrompt.prompt();
-          deferredPrompt.userChoice.then(function (choice) {
-            if (choice && choice.outcome === 'accepted') remember();
-            deferredPrompt = null;
-            hide();
-          }).catch(function () { deferredPrompt = null; hide(); });
+          if (deferredPrompt) {
+            deferredPrompt.prompt();
+            deferredPrompt.userChoice.then(function (choice) {
+              if (choice && choice.outcome === 'accepted') hide(true);
+              deferredPrompt = null;
+            }).catch(function () { deferredPrompt = null; });
+            return;
+          }
+          if (help) help.hidden = !help.hidden;
         });
 
-        window.addEventListener('appinstalled', function () { remember(); hide(); });
+        window.addEventListener('appinstalled', function () { hide(true); });
 
-        /* 3) آيفون: مفيش beforeinstallprompt، فبنشرح الخطوات */
-        var ua = navigator.userAgent;
-        var isIOS = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-        var isSafari = /safari/i.test(ua) && !/chrome|crios|android|fxios|edgios/i.test(ua);
-        if (isIOS && isSafari && !recentlyDismissed()) {
-          subText.textContent = 'دوس على زر المشاركة ⬆️ وبعدين «إضافة إلى الشاشة الرئيسية»';
-          installBtn.hidden = true;
-          setTimeout(show, 2500);
-        }
+        /* يظهر بعد ثانية ونص من الفتح، وفي كل زيارة */
+        setTimeout(show, 1200);
+        window.addEventListener('load', function () { setTimeout(show, 900); });
       })();
     </script>
 
