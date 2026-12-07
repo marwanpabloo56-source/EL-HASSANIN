@@ -22,8 +22,6 @@ import { AdminLayout } from './components/admin/AdminLayout';
 import { OFFICIAL_PRODUCTS, INITIAL_REVIEWS } from './data/menuData';
 import { OfficialProduct, CartItem, SpecialOfferItem, CustomerReview } from './types/restaurant';
 import { formatWeightLabel, calculateItemPrice } from './utils/orderUtils';
-import { collection, onSnapshot } from 'firebase/firestore';
-import { db } from './lib/firebase';
 
 const CART_STORAGE_KEY = 'hassanein_cart_v2';
 
@@ -64,26 +62,6 @@ function StoreApp() {
       window.removeEventListener('popstate', handleUrlChange);
       window.removeEventListener('hashchange', handleUrlChange);
     };
-  }, []);
-
-  // Sync menu products from Firestore in real-time if available
-  useEffect(() => {
-    const unsub = onSnapshot(
-      collection(db, 'products'),
-      (snapshot) => {
-        if (!snapshot.empty) {
-          const list: OfficialProduct[] = [];
-          snapshot.forEach((d) => {
-            list.push(d.data() as OfficialProduct);
-          });
-          setProducts(list);
-        }
-      },
-      (err) => {
-        console.warn('Using default menu products (Firestore sync warning):', err);
-      }
-    );
-    return () => unsub();
   }, []);
 
   // Sync cart to localStorage whenever it changes
