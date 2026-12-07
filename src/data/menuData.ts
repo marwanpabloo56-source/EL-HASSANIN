@@ -102,24 +102,6 @@ export const OFFICIAL_PRODUCTS: OfficialProduct[] = [
 
   // 2. قسم الرنجة
   {
-    id: 'r-3',
-    name: 'رنجة وسط',
-    category: 'renga',
-    categoryLabel: 'قسم الرنجة',
-    pricePerKg: 160,
-    description: 'رنجة درجة أولى متوسطة الحجم، ملح هادئ دلع ولحم وردي شهي مدخنة بخشب الزان الطبيعي.',
-    image: IMG_RENGA_WASAT,
-  },
-  {
-    id: 'r-2',
-    name: 'رنجة كبيرة',
-    category: 'renga',
-    categoryLabel: 'قسم الرنجة',
-    pricePerKg: 175,
-    description: 'رنجة سوبر حجم كبير لحم سميك طري وممتلئ، مدخنة بعناية وطازجة يومياً.',
-    image: IMG_RENGA_KABEER,
-  },
-  {
     id: 'r-1',
     name: 'رنجة بطارخ خشنة وسط',
     category: 'renga',
