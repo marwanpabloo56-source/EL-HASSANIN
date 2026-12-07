@@ -31,6 +31,7 @@ export const IMG_SARDEEN_BALADI_KABEER = getImage('sardeen_baladi_kabeer_1793921
 export const IMG_SARDEEN_MAKHLI = getImage('sardeen_makhly_fillet_1793921345869.jpg');
 export const IMG_BATAREKH_NAEMA = getImage('batarekh_naema_roe_1793921346376.jpg');
 export const IMG_BATAREKH_KHASHENA = getImage('batarekh_khashena_roe_1793921346858.jpg');
+export const IMG_RENGA_BATAREKH_NAEMA = getImage('renga_batarekh_naema_1793921400000.jpg');
 export const IMG_TAHINA_FESEEKH_SPREAD = getImage('tahini_spread_feseekh_1793921347605.jpg');
 export const IMG_BESARYA = getImage('besarya_salted_fish_1793921348522.jpg');
 export const IMG_OM_KHOLOOL = getImage('om_kholool_clams_1793921348744.jpg');
@@ -120,7 +121,7 @@ export const OFFICIAL_PRODUCTS: OfficialProduct[] = [
   },
   {
     id: 'r-1',
-    name: 'رنجة بطارخ خشنة',
+    name: 'رنجة بطارخ خشنة وسط',
     category: 'renga',
     categoryLabel: 'قسم الرنجة',
     pricePerKg: 220,
@@ -128,6 +129,34 @@ export const OFFICIAL_PRODUCTS: OfficialProduct[] = [
     image: IMG_RENGA_BATAREKH_KHASHENA,
     badge: 'اختيار الأكيلة',
     isPopular: true,
+  },
+  {
+    id: 'r-4',
+    name: 'رنجة بطارخ خشنة كبير',
+    category: 'renga',
+    categoryLabel: 'قسم الرنجة',
+    pricePerKg: 230,
+    description: 'رنجة هولندية حجم كبير محشوة ببطارخ خرز خشنة مقرمشة، لحم سميك وطعم تدخين خشب الزان.',
+    image: IMG_RENGA_BATAREKH_KHASHENA,
+    isPopular: true,
+  },
+  {
+    id: 'r-5',
+    name: 'رنجة بطارخ ناعمة وسط',
+    category: 'renga',
+    categoryLabel: 'قسم الرنجة',
+    pricePerKg: 175,
+    description: 'رنجة هولندية متوسطة الحجم ببطارخ ناعمة زبدية الملمس، ملح هادي ولحم وردي مدخن بخشب الزان.',
+    image: IMG_RENGA_BATAREKH_NAEMA,
+  },
+  {
+    id: 'r-6',
+    name: 'رنجة بطارخ ناعمة كبير',
+    category: 'renga',
+    categoryLabel: 'قسم الرنجة',
+    pricePerKg: 205,
+    description: 'رنجة هولندية كبيرة ببطارخ ناعمة ممتلئة، لحم سميك طري وطعم مدخن راقي جاهز للتقديم.',
+    image: IMG_RENGA_BATAREKH_NAEMA,
   },
   {
     id: 'f-3',
